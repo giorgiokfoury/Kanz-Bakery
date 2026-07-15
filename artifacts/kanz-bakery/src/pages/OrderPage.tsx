@@ -138,7 +138,6 @@ export default function OrderPage() {
 
   const { items: cartItems } = useCart();
 
-  // Pre-populate from cart on first load
   const [cartLoaded, setCartLoaded] = useState(false);
   if (!cartLoaded && cartItems.length > 0 && selectedItems.length === 0) {
     setSelectedItems(

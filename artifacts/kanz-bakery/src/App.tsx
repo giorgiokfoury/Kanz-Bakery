@@ -1,4 +1,4 @@
-import { Route, Switch } from "wouter";
+import { Route, Switch, Router as WouterRouter } from "wouter";
 import { CartProvider } from "@/hooks/useCart";
 import Navbar from "@/components/Navbar";
 import CartDrawer from "@/components/CartDrawer";
@@ -23,20 +23,22 @@ function NotFound() {
 
 export default function App() {
   return (
-    <CartProvider>
-      <div className="flex flex-col min-h-screen">
-        <Navbar />
-        <main className="flex-1">
-          <Switch>
-            <Route path="/" component={HomePage} />
-            <Route path="/menu" component={MenuPage} />
-            <Route path="/order" component={OrderPage} />
-            <Route component={NotFound} />
-          </Switch>
-        </main>
-        <Footer />
-        <CartDrawer />
-      </div>
-    </CartProvider>
+    <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
+      <CartProvider>
+        <div className="flex flex-col min-h-screen">
+          <Navbar />
+          <main className="flex-1">
+            <Switch>
+              <Route path="/" component={HomePage} />
+              <Route path="/menu" component={MenuPage} />
+              <Route path="/order" component={OrderPage} />
+              <Route component={NotFound} />
+            </Switch>
+          </main>
+          <Footer />
+          <CartDrawer />
+        </div>
+      </CartProvider>
+    </WouterRouter>
   );
 }

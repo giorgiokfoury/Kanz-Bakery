@@ -51,7 +51,9 @@ export async function fetchMenu(): Promise<{ items: MenuItem[] }> {
   return res.json();
 }
 
-export async function fetchMenuItem(id: number): Promise<{ item: MenuItem & { avgRating: string | null; ratingCount: number }; ratings: Rating[] }> {
+export async function fetchMenuItem(
+  id: number,
+): Promise<{ item: MenuItem & { avgRating: string | null; ratingCount: number }; ratings: Rating[] }> {
   const res = await fetch(`${BASE}/menu/${id}`);
   if (!res.ok) throw new Error("Failed to fetch item");
   return res.json();
@@ -70,7 +72,7 @@ export async function submitRating(data: {
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(err.error || "Failed to submit rating");
+    throw new Error((err as { error?: string }).error || "Failed to submit rating");
   }
   return res.json();
 }
@@ -93,7 +95,7 @@ export async function createOrder(data: {
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
-    throw new Error(err.error || "Failed to create order");
+    throw new Error((err as { error?: string }).error || "Failed to create order");
   }
   return res.json();
 }

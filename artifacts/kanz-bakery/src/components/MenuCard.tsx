@@ -2,10 +2,9 @@ import { useState } from "react";
 import { ShoppingCart, Star } from "lucide-react";
 import { useCart } from "@/hooks/useCart";
 import { type MenuItem } from "@/lib/api";
-import { formatPrice, formatRating } from "@/lib/utils";
+import { formatPrice, formatRating, cn } from "@/lib/utils";
 import RatingModal from "./RatingModal";
 import StarRating from "./StarRating";
-import { cn } from "@/lib/utils";
 
 interface MenuCardProps {
   item: MenuItem;

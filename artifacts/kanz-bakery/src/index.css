@@ -24,6 +24,8 @@
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));
   --color-destructive: hsl(var(--destructive));
+  --font-sans: var(--app-font-sans);
+  --font-serif: var(--app-font-serif);
 }
 
 :root {
@@ -45,8 +47,9 @@
   --destructive: 0 84% 60%;
   --radius: 0.6rem;
 
-  --font-serif: 'Playfair Display', Georgia, serif;
-  --font-sans: 'Inter', system-ui, sans-serif;
+  --app-font-serif: 'Playfair Display', Georgia, serif;
+  --app-font-sans: 'Inter', system-ui, sans-serif;
+  --app-font-mono: Menlo, monospace;
 }
 
 @layer base {
@@ -55,28 +58,26 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
-    font-family: var(--font-sans);
+    font-family: var(--app-font-sans);
   }
   h1, h2, h3 {
-    font-family: var(--font-serif);
+    font-family: var(--app-font-serif);
   }
 }
 
 @layer utilities {
   .font-serif {
-    font-family: var(--font-serif);
+    font-family: var(--app-font-serif);
   }
   .font-sans {
-    font-family: var(--font-sans);
+    font-family: var(--app-font-sans);
   }
 }
 
-/* Smooth scrolling */
 html {
   scroll-behavior: smooth;
 }
 
-/* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
 }

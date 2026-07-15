@@ -30,7 +30,6 @@ export default function MenuPage() {
     });
   }, [data, activeCategory, search]);
 
-  // Count per category
   const counts = useMemo(() => {
     const map: Record<string, number> = { All: data?.items.length ?? 0 };
     data?.items.forEach((item) => {
