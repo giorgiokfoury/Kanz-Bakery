@@ -1,0 +1,1 @@
+- [Zod in api-server](zod-api-server.md) — zod must be a direct dep in api-server/package.json; esbuild can't resolve zod/v4 subpath, use "zod" instead
