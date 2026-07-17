@@ -2,137 +2,145 @@ import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import { ShoppingCart, Menu, X } from "lucide-react";
 import { useCart } from "@/hooks/useCart";
-import { cn } from "@/lib/utils";
-
-const navLinks = [
-  { href: "/", label: "Home" },
-  { href: "/menu", label: "Menu" },
-  { href: "/order", label: "Order / Catering" },
-];
+import { motion, AnimatePresence } from "framer-motion";
 
 export default function Navbar() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { totalItems, openCart } = useCart();
   const [location] = useLocation();
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 20);
+    };
+    window.addEventListener("scroll", handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  useEffect(() => {
-    setMenuOpen(false);
-  }, [location]);
+  const navLinks = [
+    { href: "/", label: "Home" },
+    { href: "/menu", label: "Menu" },
+    { href: "/order", label: "Order" },
+  ];
 
   return (
-    <header
-      className={cn(
-        "fixed top-0 left-0 right-0 z-50 transition-all duration-300",
-        scrolled
-          ? "bg-white/95 backdrop-blur-md shadow-sm border-b border-amber-100"
-          : "bg-transparent",
-      )}
+    <nav
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+        isScrolled
+          ? "bg-card/95 backdrop-blur-md shadow-md"
+          : "bg-transparent"
+      }`}
     >
-      <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 lg:h-20">
+      <div className="container mx-auto px-4 lg:px-8">
+        <div className="flex items-center justify-between h-20">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-2 group">
-            <span className="text-2xl">🥐</span>
-            <div>
-              <span
-                className={cn(
-                  "font-serif font-bold text-xl transition-colors",
-                  scrolled ? "text-amber-900" : "text-white drop-shadow",
-                )}
-              >
-                Kanz
-              </span>
-              <span
-                className={cn(
-                  "font-sans text-xs block leading-none transition-colors",
-                  scrolled ? "text-amber-600" : "text-amber-200",
-                )}
-              >
-                BAKERY
-              </span>
-            </div>
+          <Link
+            href="/"
+            className="flex flex-col leading-none group"
+            data-testid="link-home-logo"
+          >
+            <span className="font-serif text-3xl font-bold text-foreground group-hover:text-primary transition-colors">
+              Kanz
+            </span>
+            <span className="font-ui text-[0.65rem] tracking-[0.3em] text-muted-foreground uppercase">
+              BAKERY
+            </span>
           </Link>
 
-          {/* Desktop Nav */}
+          {/* Desktop Navigation */}
           <div className="hidden md:flex items-center gap-8">
-            {navLinks.map(({ href, label }) => (
+            {navLinks.map((link) => (
               <Link
-                key={href}
-                href={href}
-                className={cn(
-                  "text-sm font-medium transition-colors hover:text-amber-500",
-                  scrolled ? "text-stone-700" : "text-white/90 drop-shadow",
-                  location === href &&
-                    (scrolled ? "text-amber-600 font-semibold" : "text-white font-semibold"),
-                )}
+                key={link.href}
+                href={link.href}
+                className={`font-ui text-sm font-medium transition-colors hover:text-primary relative outline-none focus-visible:ring-2 focus-visible:ring-primary/50 rounded ${
+                  location === link.href
+                    ? "text-primary"
+                    : "text-foreground/80"
+                }`}
+                data-testid={`link-nav-${link.label.toLowerCase()}`}
               >
-                {label}
+                {link.label}
+                {location === link.href && (
+                  <motion.div
+                    layoutId="navbar-indicator"
+                    className="absolute -bottom-1 left-0 right-0 h-0.5 bg-primary"
+                    transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                  />
+                )}
               </Link>
             ))}
           </div>
 
-          {/* Cart + Mobile Menu Btn */}
-          <div className="flex items-center gap-3">
+          {/* Cart & Mobile Menu */}
+          <div className="flex items-center gap-4">
             <button
               onClick={openCart}
-              className={cn(
-                "relative p-2 rounded-full transition-colors",
-                scrolled
-                  ? "text-stone-700 hover:bg-amber-50 hover:text-amber-600"
-                  : "text-white hover:bg-white/20",
-              )}
+              className="relative p-2 hover:bg-secondary rounded-lg transition-colors"
+              data-testid="button-open-cart"
               aria-label="Open cart"
             >
-              <ShoppingCart className="w-5 h-5" />
+              <ShoppingCart className="w-5 h-5 text-foreground" />
               {totalItems > 0 && (
-                <span className="absolute -top-1 -right-1 bg-amber-500 text-white text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">
-                  {totalItems > 99 ? "99+" : totalItems}
-                </span>
+                <motion.span
+                  initial={{ scale: 0 }}
+                  animate={{ scale: 1 }}
+                  className="absolute -top-1 -right-1 bg-primary text-primary-foreground text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center"
+                  data-testid="text-cart-count"
+                >
+                  {totalItems}
+                </motion.span>
               )}
             </button>
 
+            {/* Mobile Menu Toggle */}
             <button
-              className={cn(
-                "md:hidden p-2 rounded-full transition-colors",
-                scrolled
-                  ? "text-stone-700 hover:bg-amber-50"
-                  : "text-white hover:bg-white/20",
-              )}
-              onClick={() => setMenuOpen(!menuOpen)}
+              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              className="md:hidden p-2 hover:bg-secondary rounded-lg transition-colors"
+              data-testid="button-mobile-menu"
               aria-label="Toggle menu"
             >
-              {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+              {isMobileMenuOpen ? (
+                <X className="w-5 h-5" />
+              ) : (
+                <Menu className="w-5 h-5" />
+              )}
             </button>
           </div>
         </div>
+      </div>
 
-        {/* Mobile Menu */}
-        {menuOpen && (
-          <div className="md:hidden absolute left-0 right-0 top-16 bg-white border-b border-amber-100 shadow-lg py-4 px-6">
-            <div className="flex flex-col gap-4">
-              {navLinks.map(({ href, label }) => (
+      {/* Mobile Menu */}
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.2 }}
+            className="md:hidden border-t border-border bg-card/95 backdrop-blur-md"
+          >
+            <div className="container mx-auto px-4 py-4 flex flex-col gap-2">
+              {navLinks.map((link) => (
                 <Link
-                  key={href}
-                  href={href}
-                  className={cn(
-                    "text-stone-700 font-medium py-2 border-b border-stone-100 last:border-0 hover:text-amber-600 transition-colors",
-                    location === href && "text-amber-600 font-semibold",
-                  )}
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setIsMobileMenuOpen(false)}
+                  className={`font-ui text-sm font-medium py-3 px-4 rounded-lg transition-colors ${
+                    location === link.href
+                      ? "bg-primary text-primary-foreground"
+                      : "text-foreground/80 hover:bg-secondary"
+                  }`}
+                  data-testid={`link-mobile-${link.label.toLowerCase()}`}
                 >
-                  {label}
+                  {link.label}
                 </Link>
               ))}
             </div>
-          </div>
+          </motion.div>
         )}
-      </nav>
-    </header>
+      </AnimatePresence>
+    </nav>
   );
 }

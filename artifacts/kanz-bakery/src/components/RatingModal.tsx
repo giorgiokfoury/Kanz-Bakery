@@ -1,147 +1,129 @@
 import { useState } from "react";
-import { X, Loader2 } from "lucide-react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { submitRating, type MenuItem } from "@/lib/api";
+import { X } from "lucide-react";
 import StarRating from "./StarRating";
-import { cn } from "@/lib/utils";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { submitRating } from "@/lib/api";
+import { toast } from "sonner";
 
 interface RatingModalProps {
-  item: MenuItem;
+  isOpen: boolean;
   onClose: () => void;
+  menuItemId: number;
+  menuItemName: string;
 }
 
-export default function RatingModal({ item, onClose }: RatingModalProps) {
-  const [rating, setRating] = useState(0);
+export default function RatingModal({
+  isOpen,
+  onClose,
+  menuItemId,
+  menuItemName,
+}: RatingModalProps) {
+  const [rating, setRating] = useState(5);
+  const [customerName, setCustomerName] = useState("");
   const [comment, setComment] = useState("");
-  const [name, setName] = useState("");
-  const [submitted, setSubmitted] = useState(false);
+
   const queryClient = useQueryClient();
 
-  const { mutate, isPending, isError, error } = useMutation({
+  const mutation = useMutation({
     mutationFn: submitRating,
     onSuccess: () => {
+      toast.success("Thank you for your rating!");
       queryClient.invalidateQueries({ queryKey: ["menu"] });
-      setSubmitted(true);
-      setTimeout(onClose, 2000);
+      queryClient.invalidateQueries({ queryKey: ["menuItem", menuItemId] });
+      onClose();
+      // Reset form
+      setRating(5);
+      setCustomerName("");
+      setComment("");
+    },
+    onError: (error: Error) => {
+      toast.error(error.message || "Failed to submit rating");
     },
   });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (rating === 0) return;
-    mutate({
-      menuItemId: item.id,
+    mutation.mutate({
+      menuItemId,
       rating,
       comment: comment.trim() || undefined,
-      customerName: name.trim() || undefined,
+      customerName: customerName.trim() || undefined,
     });
   };
 
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
-      {/* Backdrop */}
-      <div
-        className="absolute inset-0 bg-black/50 backdrop-blur-sm"
-        onClick={onClose}
-      />
+    <Dialog open={isOpen} onOpenChange={onClose}>
+      <DialogContent className="sm:max-w-[480px]">
+        <DialogHeader>
+          <DialogTitle className="font-serif text-2xl">Rate {menuItemName}</DialogTitle>
+        </DialogHeader>
 
-      {/* Modal */}
-      <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 z-10">
-        <button
-          onClick={onClose}
-          className="absolute top-4 right-4 p-1.5 rounded-full hover:bg-stone-100 text-stone-400 hover:text-stone-600 transition-colors"
-        >
-          <X className="w-4 h-4" />
-        </button>
-
-        {submitted ? (
-          <div className="text-center py-8">
-            <span className="text-5xl mb-4 block">🌟</span>
-            <h3 className="font-serif text-xl font-semibold text-stone-800 mb-2">
-              Thank you!
-            </h3>
-            <p className="text-stone-500 text-sm">Your rating has been submitted.</p>
+        <form onSubmit={handleSubmit} className="space-y-6 mt-4">
+          {/* Star Rating */}
+          <div className="flex flex-col items-center gap-3 py-4">
+            <p className="text-sm text-muted-foreground">How would you rate this item?</p>
+            <StarRating
+              rating={rating}
+              size="lg"
+              interactive
+              onRatingChange={setRating}
+            />
           </div>
-        ) : (
-          <>
-            <div className="flex items-center gap-3 mb-6">
-              <div className="w-12 h-12 bg-amber-50 rounded-xl flex items-center justify-center text-2xl flex-shrink-0">
-                {item.imageEmoji || "🍞"}
-              </div>
-              <div>
-                <h3 className="font-serif font-semibold text-stone-800">{item.name}</h3>
-                <p className="text-sm text-amber-600">{item.category}</p>
-              </div>
-            </div>
 
-            <form onSubmit={handleSubmit} className="space-y-5">
-              <div>
-                <label className="block text-sm font-medium text-stone-700 mb-2">
-                  Your Rating <span className="text-red-400">*</span>
-                </label>
-                <StarRating value={rating} onChange={setRating} size="lg" />
-                {rating === 0 && (
-                  <p className="text-xs text-stone-400 mt-1">Click a star to rate</p>
-                )}
-              </div>
+          {/* Name (Optional) */}
+          <div>
+            <label htmlFor="customerName" className="block text-sm font-medium text-foreground mb-2">
+              Your Name <span className="text-muted-foreground">(optional)</span>
+            </label>
+            <input
+              id="customerName"
+              type="text"
+              value={customerName}
+              onChange={(e) => setCustomerName(e.target.value)}
+              placeholder="Anonymous"
+              className="w-full px-4 py-2.5 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 transition-shadow"
+              data-testid="input-customer-name"
+            />
+          </div>
 
-              <div>
-                <label className="block text-sm font-medium text-stone-700 mb-1.5">
-                  Your Name <span className="text-stone-400 font-normal">(optional)</span>
-                </label>
-                <input
-                  type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Anonymous"
-                  maxLength={100}
-                  className="w-full border border-stone-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent"
-                />
-              </div>
+          {/* Comment (Optional) */}
+          <div>
+            <label htmlFor="comment" className="block text-sm font-medium text-foreground mb-2">
+              Comment <span className="text-muted-foreground">(optional)</span>
+            </label>
+            <textarea
+              id="comment"
+              value={comment}
+              onChange={(e) => setComment(e.target.value)}
+              placeholder="Share your thoughts..."
+              rows={4}
+              className="w-full px-4 py-2.5 border border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/20 transition-shadow resize-none"
+              data-testid="input-comment"
+            />
+          </div>
 
-              <div>
-                <label className="block text-sm font-medium text-stone-700 mb-1.5">
-                  Comment <span className="text-stone-400 font-normal">(optional)</span>
-                </label>
-                <textarea
-                  value={comment}
-                  onChange={(e) => setComment(e.target.value)}
-                  placeholder="Share your experience..."
-                  rows={3}
-                  maxLength={500}
-                  className="w-full border border-stone-200 rounded-lg px-3.5 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-amber-400 focus:border-transparent resize-none"
-                />
-              </div>
-
-              {isError && (
-                <p className="text-red-500 text-sm">
-                  {error instanceof Error ? error.message : "Failed to submit rating"}
-                </p>
-              )}
-
-              <button
-                type="submit"
-                disabled={rating === 0 || isPending}
-                className={cn(
-                  "w-full py-3 rounded-xl font-semibold text-sm transition-all",
-                  rating > 0
-                    ? "bg-amber-500 hover:bg-amber-400 text-white shadow-sm"
-                    : "bg-stone-100 text-stone-400 cursor-not-allowed",
-                )}
-              >
-                {isPending ? (
-                  <span className="flex items-center justify-center gap-2">
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    Submitting...
-                  </span>
-                ) : (
-                  "Submit Rating"
-                )}
-              </button>
-            </form>
-          </>
-        )}
-      </div>
-    </div>
+          {/* Actions */}
+          <div className="flex gap-3 pt-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex-1 px-4 py-2.5 border-2 border-border rounded-lg font-ui font-medium hover:bg-secondary transition-colors"
+              data-testid="button-cancel-rating"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={mutation.isPending}
+              className="flex-1 px-4 py-2.5 bg-primary text-primary-foreground rounded-lg font-ui font-medium hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              data-testid="button-submit-rating"
+            >
+              {mutation.isPending ? "Submitting..." : "Submit Rating"}
+            </button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }

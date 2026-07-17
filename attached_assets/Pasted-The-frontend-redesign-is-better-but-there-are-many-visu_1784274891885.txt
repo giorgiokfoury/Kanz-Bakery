@@ -1,0 +1,146 @@
+The frontend redesign is better, but there are many visual and image mistakes that make the website look unfinished.
+
+Please fix these problems carefully WITHOUT rebuilding from scratch.
+
+IMPORTANT:
+- Do not delete the backend.
+- Do not delete the PostgreSQL database.
+- Do not remove menu items.
+- Do not break cart, ratings, search, filters, or order submission.
+- Do not add new features right now.
+- Focus only on fixing visual bugs, broken images, layout issues, and polish.
+
+CURRENT PROBLEMS TO FIX:
+
+1. Broken hero image
+The Home hero image is broken and shows alt text like “Artisan bakery”.
+Fix the hero so it always displays a real beautiful bakery image.
+Do not rely on a broken CSS background-image URL.
+Use a reliable image method.
+
+2. Broken Our Story image
+The Home page shows broken alt text like “Baker kneading dough”.
+Fix this with a real bakery image.
+
+3. Broken product images
+Some menu cards show blank placeholders with letters like:
+- S
+- W
+- C
+
+This looks very unprofessional.
+
+Fix every product card so each one has a real food image or a polished fallback.
+
+4. Wrong product images
+Some images are completely wrong.
+For example, Cinnamon Danish is showing a Netflix building/city photo.
+This is unacceptable.
+
+Every product image must match the product:
+- Croissant should show croissant
+- Danish should show danish/pastry
+- Baklava should show baklava
+- Cake should show cake
+- Bread should show bread
+- Coffee should show coffee
+- Tea should show tea
+- Orange juice should show orange juice
+
+Do not use random city/building photos.
+
+5. Image reliability
+Stop using random broken Unsplash IDs.
+
+Use one of these safer approaches:
+- Download/store image URLs in a local/public assets folder if possible
+OR
+- Use stable working image URLs
+OR
+- Use a clean gradient fallback only if image fails
+
+Before finishing, verify every image loads correctly.
+
+No broken image icons.
+No visible alt text.
+No blank boxes.
+No random unrelated photos.
+
+6. Consistent image style
+Make all product images visually consistent:
+- Same aspect ratio
+- Same crop style
+- Same card image height
+- Object-fit: cover
+- Premium bakery photography style
+- No stretched images
+- No pixelated images
+
+7. Fix sticky menu filter overlap
+On the Menu page, the sticky search/filter area is covering the product cards while scrolling.
+
+Fix the layout so:
+- Product cards never go underneath the search/filter bar
+- There is enough top padding/margin
+- The sticky filter area has proper z-index and spacing
+- Scrolling feels smooth and professional
+
+8. Fix menu card spacing
+Menu cards should look balanced:
+- No huge empty image areas
+- No cut-off text
+- Buttons should not overlap
+- Cards should be aligned nicely in the grid
+- Desktop should show clean 3-column layout if space allows
+- Tablet 2 columns
+- Mobile 1 column
+
+9. Fix navbar polish
+The navbar should look premium and stable:
+- No ugly focus outline around active links unless keyboard-focused
+- Active link underline should be elegant
+- Cart icon should align properly
+- Navbar should not cover content
+
+10. Fix home page polish
+The Home page should look complete:
+- Hero image working
+- Our Story image working
+- Featured items images working
+- No giant blank white gaps
+- All sections aligned properly
+- Footer visible and polished
+
+11. Fix loading/fallback states
+If an image fails:
+- Show a polished bakery-themed fallback card
+- Do NOT show broken image icon
+- Do NOT show raw alt text
+- Do NOT show random letters like S/W/C
+
+12. Final visual QA
+After fixing, actually open and inspect:
+
+- Home page
+- Menu page
+- Order page
+
+Check:
+- No broken images
+- No unrelated images
+- No cards hidden behind sticky filters
+- No huge blank spaces
+- Cart still works
+- Search still works
+- Category filters still work
+- Ratings still work
+- Order form still works
+- Mobile layout still works
+- Browser console has no errors
+
+At the end, tell me:
+1. Exactly what was broken
+2. Exactly what files you changed
+3. How you fixed the broken images
+4. Whether every page was visually checked
+5. Whether cart, ratings, filters, and orders still work

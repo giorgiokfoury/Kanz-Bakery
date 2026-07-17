@@ -1,95 +1,130 @@
 import { useState } from "react";
-import { ShoppingCart, Star } from "lucide-react";
+import { Heart, Plus, ChefHat } from "lucide-react";
+import type { MenuItem } from "@/lib/api";
 import { useCart } from "@/hooks/useCart";
-import { type MenuItem } from "@/lib/api";
-import { formatPrice, formatRating, cn } from "@/lib/utils";
-import RatingModal from "./RatingModal";
+import { getImageForItem } from "@/lib/images";
 import StarRating from "./StarRating";
+import { motion } from "framer-motion";
+import { toast } from "sonner";
 
 interface MenuCardProps {
   item: MenuItem;
+  onViewDetails: (item: MenuItem) => void;
 }
 
-export default function MenuCard({ item }: MenuCardProps) {
+export default function MenuCard({ item, onViewDetails }: MenuCardProps) {
+  const [isFavorite, setIsFavorite] = useState(false);
+  const [imageError, setImageError] = useState(false);
   const { addItem } = useCart();
-  const [showRating, setShowRating] = useState(false);
-  const [added, setAdded] = useState(false);
 
-  const handleAdd = () => {
-    addItem(item);
-    setAdded(true);
-    setTimeout(() => setAdded(false), 1500);
-  };
-
+  const imageSrc = getImageForItem(item.name, item.category);
   const avgRating = item.avgRating ? parseFloat(item.avgRating) : 0;
 
+  const handleAddToCart = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    addItem(item);
+    toast.success(`${item.name} added to cart`);
+  };
+
+  const handleFavoriteToggle = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setIsFavorite(!isFavorite);
+  };
+
   return (
-    <>
-      <div className="group bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-md border border-amber-50 transition-all duration-200 hover:-translate-y-0.5 flex flex-col">
-        {/* Image area */}
-        <div className="relative bg-gradient-to-br from-amber-50 to-amber-100 h-40 flex items-center justify-center">
-          <span className="text-6xl group-hover:scale-110 transition-transform duration-200">
-            {item.imageEmoji || "🍞"}
-          </span>
-          <span className="absolute top-3 left-3 bg-white/80 backdrop-blur-sm text-amber-700 text-xs font-medium px-2.5 py-1 rounded-full">
+    <motion.div
+      whileHover={{ y: -4 }}
+      className="bg-card rounded-xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 cursor-pointer group"
+      onClick={() => onViewDetails(item)}
+      data-testid={`card-menu-item-${item.id}`}
+    >
+      {/* Image Container */}
+      <div className="relative h-56 overflow-hidden bg-muted">
+        {!imageError && (
+          <img
+            src={imageSrc}
+            alt={item.name}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            onError={() => setImageError(true)}
+          />
+        )}
+        {imageError && (
+          <div className="absolute inset-0 flex flex-col items-center justify-center bg-gradient-to-br from-secondary via-muted to-secondary/60">
+            <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mb-2">
+              <ChefHat className="w-8 h-8 text-primary/50" />
+            </div>
+            <span className="text-xs text-muted-foreground font-medium tracking-wide">Fresh Daily</span>
+          </div>
+        )}
+        
+        {/* Category Badge */}
+        <div className="absolute top-3 left-3">
+          <span className="px-3 py-1 bg-background/95 backdrop-blur-sm text-foreground text-xs font-ui font-medium rounded-full">
             {item.category}
           </span>
         </div>
 
-        {/* Content */}
-        <div className="p-4 flex flex-col flex-1">
-          <h3 className="font-serif font-semibold text-stone-800 text-base leading-tight mb-1">
-            {item.name}
-          </h3>
-          {item.description && (
-            <p className="text-xs text-stone-500 leading-relaxed line-clamp-2 mb-3 flex-1">
-              {item.description}
-            </p>
-          )}
+        {/* Favorite Button */}
+        <button
+          onClick={handleFavoriteToggle}
+          className="absolute top-3 right-3 p-2 bg-background/95 backdrop-blur-sm rounded-full hover:bg-background transition-colors"
+          data-testid={`button-favorite-${item.id}`}
+          aria-label="Add to favorites"
+        >
+          <Heart
+            className={`w-4 h-4 transition-colors ${
+              isFavorite ? "fill-accent text-accent" : "text-foreground/60"
+            }`}
+          />
+        </button>
 
-          {/* Rating */}
-          <div className="flex items-center gap-2 mb-4">
-            <StarRating value={Math.round(avgRating)} readonly size="sm" />
-            <span className="text-xs text-stone-500">
-              {item.ratingCount > 0
-                ? `${formatRating(item.avgRating)} (${item.ratingCount})`
-                : "No ratings yet"}
+        {/* Unavailable Overlay */}
+        {item.isAvailable === false && (
+          <div className="absolute inset-0 bg-black/60 flex items-center justify-center">
+            <span className="px-4 py-2 bg-background text-foreground font-ui font-semibold rounded-lg">
+              Sold Out
             </span>
           </div>
-
-          {/* Price + Actions */}
-          <div className="flex items-center justify-between gap-2 mt-auto">
-            <span className="font-serif font-bold text-lg text-stone-800">
-              {formatPrice(item.price)}
-            </span>
-            <div className="flex items-center gap-2">
-              <button
-                onClick={() => setShowRating(true)}
-                className="p-2 rounded-lg border border-stone-200 text-stone-400 hover:text-amber-500 hover:border-amber-300 transition-colors"
-                title="Rate this item"
-              >
-                <Star className="w-3.5 h-3.5" />
-              </button>
-              <button
-                onClick={handleAdd}
-                className={cn(
-                  "flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-medium transition-all duration-200",
-                  added
-                    ? "bg-green-500 text-white"
-                    : "bg-amber-500 hover:bg-amber-400 text-white shadow-sm",
-                )}
-              >
-                <ShoppingCart className="w-3.5 h-3.5" />
-                {added ? "Added!" : "Add"}
-              </button>
-            </div>
-          </div>
-        </div>
+        )}
       </div>
 
-      {showRating && (
-        <RatingModal item={item} onClose={() => setShowRating(false)} />
-      )}
-    </>
+      {/* Content */}
+      <div className="p-5">
+        <h3 className="font-serif text-xl font-semibold text-foreground mb-2 line-clamp-1">
+          {item.name}
+        </h3>
+        
+        {item.description && (
+          <p className="text-muted-foreground text-sm mb-3 line-clamp-2">
+            {item.description}
+          </p>
+        )}
+
+        {/* Rating */}
+        <div className="mb-4">
+          <StarRating
+            rating={avgRating}
+            showCount
+            count={item.ratingCount}
+          />
+        </div>
+
+        {/* Price & Add to Cart */}
+        <div className="flex items-center justify-between">
+          <span className="font-serif text-2xl font-bold text-primary">
+            ${parseFloat(item.price).toFixed(2)}
+          </span>
+          <button
+            onClick={handleAddToCart}
+            disabled={item.isAvailable === false}
+            className="flex items-center gap-2 px-4 py-2.5 bg-primary text-primary-foreground rounded-lg font-ui font-medium hover:bg-primary/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed hover:gap-3"
+            data-testid={`button-add-to-cart-${item.id}`}
+          >
+            <Plus className="w-4 h-4" />
+            <span>Add</span>
+          </button>
+        </div>
+      </div>
+    </motion.div>
   );
 }

@@ -1,0 +1,406 @@
+The application is working, but I am NOT happy with the visual design at all.
+
+The current UI looks too basic, empty, generic, and unfinished. The use of emojis as product images makes it look unprofessional.
+
+I want you to completely redesign the FRONTEND of Kanz Bakery into a premium, beautiful, modern artisan bakery website while preserving all existing functionality.
+
+IMPORTANT:
+- Do NOT rebuild the backend.
+- Do NOT delete or reset the PostgreSQL database.
+- Do NOT remove any API endpoints.
+- Do NOT break the cart.
+- Do NOT break ratings.
+- Do NOT break order/catering submission.
+- Do NOT delete the existing 20 menu items.
+- Do NOT change working business logic unless necessary.
+- Focus mainly on the visual design, frontend UX, responsiveness, and presentation.
+
+DESIGN GOAL:
+
+I want Kanz Bakery to feel like a premium artisan bakery and patisserie brand — elegant, warm, modern, luxurious, and visually impressive.
+
+The website should feel suitable for:
+- a real premium bakery business
+- a hackathon presentation
+- a portfolio project
+- desktop and mobile customers
+
+The design should NOT look:
+- childish
+- cartoonish
+- like a generic template
+- overly yellow
+- empty
+- cluttered
+- AI-generated in an obvious way
+
+VISUAL STYLE:
+
+Use a refined luxury bakery color palette:
+
+- Deep espresso brown
+- Warm ivory / cream
+- Soft beige
+- Muted gold accents
+- Very subtle terracotta/orange accents only where appropriate
+
+Avoid making the entire page pale yellow.
+
+Typography:
+- Use an elegant serif font for headings, such as Playfair Display or a similar premium serif.
+- Use Inter, Manrope, or a clean modern sans-serif for body text.
+
+Create strong visual hierarchy.
+
+Use:
+- elegant shadows
+- subtle borders
+- generous spacing
+- rounded corners, but not excessively rounded
+- sophisticated hover states
+- smooth subtle transitions
+- beautiful loading states
+- polished empty states
+
+Do NOT overuse glassmorphism, gradients, or animations.
+
+----------------------------------
+1. REDESIGN THE NAVBAR
+----------------------------------
+
+Create a premium sticky navbar.
+
+Left:
+- Kanz Bakery logo/wordmark
+- Elegant small bakery icon if appropriate
+
+Center or right:
+- Home
+- Menu
+- Order / Catering
+
+Right:
+- Search icon if useful
+- Cart icon with live item count badge
+
+The navbar should feel premium and clean.
+
+On mobile:
+- Add a professional hamburger menu
+- Keep cart accessible
+
+----------------------------------
+2. COMPLETELY REDESIGN THE HOME PAGE
+----------------------------------
+
+Create a cinematic hero section.
+
+Hero should include:
+- Large premium bakery/pastry imagery
+- Dark elegant overlay if needed
+- Strong headline, for example:
+
+  "Baked With Passion.
+   Crafted to Be Remembered."
+
+- Short supporting description
+- Primary CTA: Explore Our Menu
+- Secondary CTA: Order / Catering
+
+Make the first screen visually impressive.
+
+Below the hero add:
+
+A. Our Story
+- Beautiful split layout with image + text
+- Short, elegant description of Kanz Bakery
+
+B. Featured Favorites
+- Show selected popular bakery items
+- Real product images, not emojis
+- Name
+- Price
+- Rating
+- Add to cart button
+
+C. Why Kanz Bakery
+Use 3 or 4 elegant feature blocks:
+- Freshly baked daily
+- Premium ingredients
+- Handcrafted with care
+- Custom catering
+
+D. Categories section
+Beautiful visual category cards for:
+- Breads
+- Pastries
+- Cakes
+- Cookies
+- Beverages
+
+E. Testimonials
+Create premium customer testimonial cards.
+
+F. Catering CTA
+Large visual section encouraging catering orders.
+
+G. Professional footer
+Include:
+- Kanz Bakery
+- Navigation
+- Contact
+- Opening hours
+- Social links
+- Copyright
+
+----------------------------------
+3. COMPLETELY REDESIGN THE MENU PAGE
+----------------------------------
+
+The current menu page looks bad and must be redesigned.
+
+DO NOT use emojis as the main product images.
+
+Each menu card should have:
+
+- Large high-quality food image at the top
+- Category badge
+- Product name
+- Short description
+- Star rating
+- Review count
+- Price
+- Favorite button
+- Add to cart button
+
+Use a polished card design with better proportions.
+
+Cards should NOT be extremely tall or have excessive empty space.
+
+Desktop layout:
+- 3 cards per row when space allows
+
+Tablet:
+- 2 cards per row
+
+Mobile:
+- 1 card per row
+
+At the top of Menu page add:
+
+- Large title: Our Menu
+- Short description
+- Search input
+- Category filter chips:
+  - All
+  - Breads
+  - Pastries
+  - Cakes
+  - Cookies
+  - Beverages
+
+Optional sorting:
+- Featured
+- Price low to high
+- Price high to low
+- Highest rated
+
+Make active filters visually clear.
+
+----------------------------------
+4. REAL PRODUCT IMAGES
+----------------------------------
+
+Replace emoji placeholders with visually appropriate bakery and beverage product images.
+
+Examples:
+- Croissant
+- Sourdough bread
+- Chocolate cake
+- Cookies
+- Coffee
+- Tea
+- Orange juice
+- Pastries
+
+Use high-quality, consistent images.
+
+If external image sources are used, choose stable, reliable image URLs.
+
+Add graceful image fallbacks so broken images never ruin the layout.
+
+Do NOT show giant emojis as product photography.
+
+----------------------------------
+5. IMPROVE CART EXPERIENCE
+----------------------------------
+
+Keep the existing cart functionality but redesign the cart drawer.
+
+Cart drawer should include:
+- Product thumbnail
+- Product name
+- Unit price
+- Quantity controls
+- Remove button
+- Subtotal
+- Continue shopping
+- Checkout/order button
+
+Add:
+- Smooth slide-in animation
+- Proper empty cart state
+- Cart item count badge
+
+----------------------------------
+6. REDESIGN ORDER / CATERING PAGE
+----------------------------------
+
+Make this page visually premium.
+
+At the top:
+- Beautiful hero/title area
+- Explanation of bulk orders and catering
+
+Use two elegant tabs or segmented controls:
+- Bulk Order
+- Catering Event
+
+Form fields should have:
+- Proper labels
+- Clear focus states
+- Helpful validation
+- Professional spacing
+
+For catering include:
+- Name
+- Email
+- Phone
+- Event type
+- Event date
+- Guest count
+- Selected items
+- Special requests
+
+Add an order summary sidebar on desktop.
+
+After successful submission:
+- Show a polished confirmation screen
+- Order reference if available
+- Summary of submitted details
+
+----------------------------------
+7. RATINGS AND REVIEWS
+----------------------------------
+
+Keep the existing ratings system.
+
+Improve the rating UX:
+- Better star visuals
+- Clear hover states
+- Show average rating
+- Show review count
+- Professional modal for submitting rating
+
+Do not break database persistence.
+
+----------------------------------
+8. MICRO-INTERACTIONS
+----------------------------------
+
+Add tasteful interactions:
+
+- Button hover transitions
+- Card lift on hover
+- Image zoom very slightly on hover
+- Smooth cart drawer
+- Smooth menu filtering
+- Toast after adding to cart
+- Loading skeletons while fetching data
+- Error states with retry button
+
+Keep animations subtle and professional.
+
+----------------------------------
+9. MOBILE RESPONSIVENESS
+----------------------------------
+
+Make the website genuinely beautiful on:
+- Desktop
+- Laptop
+- Tablet
+- Mobile
+
+Check:
+- Navbar
+- Hero
+- Menu cards
+- Filters
+- Cart drawer
+- Forms
+- Footer
+
+No horizontal scrolling.
+No overlapping text.
+No tiny buttons.
+Touch targets should be comfortable.
+
+----------------------------------
+10. ACCESSIBILITY
+----------------------------------
+
+Ensure:
+- Good contrast
+- Alt text for images
+- Keyboard navigation
+- Visible focus states
+- Proper form labels
+- Semantic HTML
+
+----------------------------------
+11. PRESERVE EVERYTHING WORKING
+----------------------------------
+
+The following must continue working:
+
+- Home page
+- Menu page
+- Order / Catering page
+- PostgreSQL database
+- Existing 20 menu items
+- Search
+- Category filtering
+- Ratings
+- Cart
+- Quantity controls
+- Order submission
+- API endpoints
+
+Do not remove functionality to simplify the redesign.
+
+----------------------------------
+12. FINAL QUALITY CHECK
+----------------------------------
+
+After redesigning:
+
+1. Actually open and visually inspect Home.
+2. Actually open and visually inspect Menu.
+3. Actually open and visually inspect Order / Catering.
+4. Test mobile layout.
+5. Test add to cart.
+6. Test quantity controls.
+7. Test ratings.
+8. Test order submission.
+9. Check browser console for errors.
+10. Check server logs for errors.
+
+Do not simply tell me it is complete.
+
+Actually verify it.
+
+At the end tell me:
+- What files you changed
+- What visual improvements you made
+- Whether all existing functionality still works
+- Any issues you found

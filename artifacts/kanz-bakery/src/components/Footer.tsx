@@ -1,102 +1,139 @@
 import { Link } from "wouter";
-import { MapPin, Phone, Mail, Clock } from "lucide-react";
+import { Clock, Mail, Phone, MapPin } from "lucide-react";
+import { SiInstagram, SiFacebook } from "react-icons/si";
 
 export default function Footer() {
   return (
-    <footer className="bg-stone-900 text-stone-300">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+    <footer className="bg-foreground text-background">
+      <div className="container mx-auto px-4 lg:px-8 py-16">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12">
           {/* Brand */}
           <div>
-            <div className="flex items-center gap-2 mb-4">
-              <span className="text-3xl">🥐</span>
-              <div>
-                <span className="font-serif font-bold text-xl text-white">Kanz</span>
-                <span className="text-amber-400 text-xs block leading-none">BAKERY</span>
-              </div>
+            <div className="flex flex-col leading-none mb-4">
+              <span className="font-serif text-3xl font-bold">Kanz</span>
+              <span className="font-ui text-[0.65rem] tracking-[0.3em] text-background/70 uppercase">
+                BAKERY
+              </span>
             </div>
-            <p className="text-sm leading-relaxed text-stone-400">
-              Crafting artisan baked goods since 2009. Every item is made fresh daily
-              with love, tradition, and the finest ingredients.
+            <p className="text-background/70 text-sm leading-relaxed">
+              Artisan patisserie crafting exceptional breads, pastries, and cakes from heirloom recipes since 2009.
             </p>
-            <div className="flex gap-3 mt-5">
-              {["📘", "📸", "🐦"].map((icon, i) => (
-                <button
-                  key={i}
-                  className="w-9 h-9 rounded-full bg-stone-800 hover:bg-amber-600 flex items-center justify-center text-base transition-colors"
-                >
-                  {icon}
-                </button>
-              ))}
+            <div className="flex gap-4 mt-6">
+              <a
+                href="https://instagram.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-background/70 hover:text-primary transition-colors"
+                data-testid="link-social-instagram"
+                aria-label="Instagram"
+              >
+                <SiInstagram className="w-5 h-5" />
+              </a>
+              <a
+                href="https://facebook.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-background/70 hover:text-primary transition-colors"
+                data-testid="link-social-facebook"
+                aria-label="Facebook"
+              >
+                <SiFacebook className="w-5 h-5" />
+              </a>
             </div>
           </div>
 
-          {/* Quick Links */}
+          {/* Navigation */}
           <div>
-            <h4 className="font-serif font-semibold text-white mb-4">Quick Links</h4>
-            <ul className="space-y-2.5">
-              {[
-                { href: "/", label: "Home" },
-                { href: "/menu", label: "Menu" },
-                { href: "/order", label: "Bulk Orders" },
-                { href: "/order", label: "Catering" },
-              ].map(({ href, label }) => (
-                <li key={label}>
-                  <Link
-                    href={href}
-                    className="text-sm text-stone-400 hover:text-amber-400 transition-colors"
-                  >
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Contact */}
-          <div>
-            <h4 className="font-serif font-semibold text-white mb-4">Contact Us</h4>
-            <ul className="space-y-3">
-              {[
-                { icon: MapPin, text: "123 Baker Street, Suite 1\nArtisan Quarter, NY 10001" },
-                { icon: Phone, text: "+1 (555) 234-5678" },
-                { icon: Mail, text: "hello@kanzbakery.com" },
-              ].map(({ icon: Icon, text }) => (
-                <li key={text} className="flex gap-3 items-start">
-                  <Icon className="w-4 h-4 text-amber-500 mt-0.5 flex-shrink-0" />
-                  <span className="text-sm text-stone-400 whitespace-pre-line">{text}</span>
-                </li>
-              ))}
+            <h3 className="font-serif text-lg font-semibold mb-4">Navigation</h3>
+            <ul className="space-y-2">
+              <li>
+                <Link
+                  href="/"
+                  className="text-background/70 hover:text-primary transition-colors text-sm"
+                  data-testid="link-footer-home"
+                >
+                  Home
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/menu"
+                  className="text-background/70 hover:text-primary transition-colors text-sm"
+                  data-testid="link-footer-menu"
+                >
+                  Menu
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/order"
+                  className="text-background/70 hover:text-primary transition-colors text-sm"
+                  data-testid="link-footer-order"
+                >
+                  Order & Catering
+                </Link>
+              </li>
             </ul>
           </div>
 
           {/* Hours */}
           <div>
-            <h4 className="font-serif font-semibold text-white mb-4">Opening Hours</h4>
-            <ul className="space-y-2.5">
-              {[
-                { day: "Mon – Fri", hours: "6:00 AM – 8:00 PM" },
-                { day: "Saturday", hours: "6:00 AM – 9:00 PM" },
-                { day: "Sunday", hours: "7:00 AM – 6:00 PM" },
-              ].map(({ day, hours }) => (
-                <li key={day} className="flex gap-2 items-start">
-                  <Clock className="w-3.5 h-3.5 text-amber-500 mt-0.5 flex-shrink-0" />
-                  <div>
-                    <p className="text-xs font-medium text-stone-300">{day}</p>
-                    <p className="text-xs text-stone-500">{hours}</p>
-                  </div>
-                </li>
-              ))}
+            <h3 className="font-serif text-lg font-semibold mb-4">Hours</h3>
+            <div className="space-y-2 text-sm">
+              <div className="flex items-start gap-2">
+                <Clock className="w-4 h-4 mt-0.5 text-background/50" />
+                <div className="text-background/70">
+                  <p className="font-medium">Mon–Sat</p>
+                  <p>7:00 AM – 8:00 PM</p>
+                </div>
+              </div>
+              <div className="flex items-start gap-2">
+                <Clock className="w-4 h-4 mt-0.5 text-background/50" />
+                <div className="text-background/70">
+                  <p className="font-medium">Sunday</p>
+                  <p>8:00 AM – 6:00 PM</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Contact */}
+          <div>
+            <h3 className="font-serif text-lg font-semibold mb-4">Contact</h3>
+            <ul className="space-y-3 text-sm">
+              <li className="flex items-start gap-2">
+                <MapPin className="w-4 h-4 mt-0.5 text-background/50 flex-shrink-0" />
+                <span className="text-background/70">
+                  123 Artisan Street<br />San Francisco, CA 94102
+                </span>
+              </li>
+              <li className="flex items-center gap-2">
+                <Phone className="w-4 h-4 text-background/50 flex-shrink-0" />
+                <a
+                  href="tel:+14155551234"
+                  className="text-background/70 hover:text-primary transition-colors"
+                  data-testid="link-phone"
+                >
+                  (415) 555-1234
+                </a>
+              </li>
+              <li className="flex items-center gap-2">
+                <Mail className="w-4 h-4 text-background/50 flex-shrink-0" />
+                <a
+                  href="mailto:hello@kanzbakery.com"
+                  className="text-background/70 hover:text-primary transition-colors"
+                  data-testid="link-email"
+                >
+                  hello@kanzbakery.com
+                </a>
+              </li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-12 pt-8 border-t border-stone-800 flex flex-col sm:flex-row justify-between items-center gap-3">
-          <p className="text-xs text-stone-500">
-            © {new Date().getFullYear()} Kanz Bakery. All rights reserved.
-          </p>
-          <p className="text-xs text-stone-500">
-            Made with ❤️ and a lot of flour
+        <div className="border-t border-background/10 mt-12 pt-8 text-center">
+          <p className="text-background/50 text-sm">
+            &copy; {new Date().getFullYear()} Kanz Bakery. All rights reserved.
           </p>
         </div>
       </div>

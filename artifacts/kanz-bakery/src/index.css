@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600;700&family=Manrope:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 @import "tw-animate-css";
 
@@ -29,27 +30,27 @@
 }
 
 :root {
-  --background: 36 33% 97%;
-  --foreground: 20 14% 12%;
+  --background: 30 8% 97%;
+  --foreground: 20 20% 10%;
   --card: 0 0% 100%;
-  --card-foreground: 20 14% 12%;
-  --primary: 33 95% 44%;
+  --card-foreground: 20 20% 10%;
+  --primary: 38 72% 38%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 36 30% 92%;
-  --secondary-foreground: 20 14% 20%;
-  --muted: 36 25% 94%;
-  --muted-foreground: 20 8% 46%;
-  --accent: 33 85% 95%;
-  --accent-foreground: 33 95% 35%;
-  --border: 36 20% 88%;
-  --input: 36 20% 88%;
-  --ring: 33 95% 44%;
+  --secondary: 32 20% 94%;
+  --secondary-foreground: 20 20% 10%;
+  --muted: 30 15% 93%;
+  --muted-foreground: 20 10% 45%;
+  --accent: 18 65% 52%;
+  --accent-foreground: 0 0% 100%;
+  --border: 30 15% 87%;
+  --input: 30 15% 87%;
+  --ring: 38 72% 38%;
   --destructive: 0 84% 60%;
   --radius: 0.6rem;
 
   --app-font-serif: 'Playfair Display', Georgia, serif;
   --app-font-sans: 'Inter', system-ui, sans-serif;
-  --app-font-mono: Menlo, monospace;
+  --app-font-ui: 'Manrope', system-ui, sans-serif;
 }
 
 @layer base {
@@ -60,7 +61,7 @@
     @apply bg-background text-foreground antialiased;
     font-family: var(--app-font-sans);
   }
-  h1, h2, h3 {
+  h1, h2, h3, h4, h5, h6 {
     font-family: var(--app-font-serif);
   }
 }
@@ -71,6 +72,9 @@
   }
   .font-sans {
     font-family: var(--app-font-sans);
+  }
+  .font-ui {
+    font-family: var(--app-font-ui);
   }
 }
 
@@ -90,4 +94,54 @@ html {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: hsl(var(--primary) / 0.7);
+}
+
+@keyframes fade-in-up {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -1000px 0;
+  }
+  100% {
+    background-position: 1000px 0;
+  }
+}
+
+.animate-fade-in-up {
+  animation: fade-in-up 0.6s ease-out forwards;
+}
+
+.animate-scale-in {
+  animation: scale-in 0.4s ease-out forwards;
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    hsl(var(--muted)) 0%,
+    hsl(var(--muted) / 0.5) 50%,
+    hsl(var(--muted)) 100%
+  );
+  background-size: 1000px 100%;
+  animation: shimmer 2s infinite linear;
 }

@@ -1,271 +1,393 @@
 import { Link } from "wouter";
+import { ArrowRight, Clock, Award, Users, Heart, ChefHat, Leaf, Shield } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, Award, Heart, Leaf, Clock } from "lucide-react";
-import Hero from "@/components/Hero";
-import MenuCard from "@/components/MenuCard";
-import { fetchMenu } from "@/lib/api";
+import { fetchMenu, type MenuItem } from "@/lib/api";
+import { getHeroImage, getBakerImage, getCateringImage, CATEGORY_IMAGES, getImageForItem } from "@/lib/images";
+import { useCart } from "@/hooks/useCart";
+import StarRating from "@/components/StarRating";
+import { motion } from "framer-motion";
+import { toast } from "sonner";
 
-function AboutSection() {
-  return (
-    <section id="about" className="py-20 bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-          {/* Visual */}
-          <div className="relative">
-            <div className="grid grid-cols-2 gap-4">
-              {[
-                { emoji: "👨‍🍳", bg: "from-amber-100 to-amber-200", label: "Master Bakers" },
-                { emoji: "🌾", bg: "from-stone-100 to-stone-200", label: "Natural Ingredients" },
-                { emoji: "🔥", bg: "from-red-50 to-orange-100", label: "Stone Oven Baked" },
-                { emoji: "🎂", bg: "from-amber-50 to-yellow-100", label: "Custom Creations" },
-              ].map(({ emoji, bg, label }) => (
-                <div
-                  key={label}
-                  className={`bg-gradient-to-br ${bg} rounded-2xl p-8 flex flex-col items-center gap-3 text-center`}
-                >
-                  <span className="text-5xl">{emoji}</span>
-                  <span className="text-sm font-medium text-stone-700">{label}</span>
-                </div>
-              ))}
-            </div>
-            {/* Floating badge */}
-            <div className="absolute -bottom-4 -right-4 bg-amber-500 text-white rounded-2xl px-5 py-3 shadow-lg">
-              <p className="font-serif font-bold text-2xl">15+</p>
-              <p className="text-xs text-amber-100">Years of Craft</p>
-            </div>
-          </div>
-
-          {/* Text */}
-          <div>
-            <span className="text-amber-600 font-medium text-sm tracking-widest uppercase">
-              Our Story
-            </span>
-            <h2 className="font-serif font-bold text-4xl lg:text-5xl text-stone-800 mt-3 mb-6 leading-tight">
-              Baked with<br />
-              <span className="text-amber-600">Passion & Purpose</span>
-            </h2>
-            <p className="text-stone-600 leading-relaxed mb-5">
-              Kanz Bakery was born in 2009 from a simple belief: that bread, pastries, and cakes
-              should be made the way they always were — by hand, with time, and with real ingredients.
-            </p>
-            <p className="text-stone-600 leading-relaxed mb-8">
-              Every morning before sunrise, our bakers begin their craft. From slow-fermented
-              sourdoughs to delicate macarons, each item is a labor of love. We source only the
-              finest local and imported ingredients, because we believe great baking starts with
-              great materials.
-            </p>
-
-            <div className="grid grid-cols-2 gap-4 mb-8">
-              {[
-                { icon: Award, label: "Award Winning", sub: "Best Bakery 2023" },
-                { icon: Heart, label: "Family Owned", sub: "Since 2009" },
-                { icon: Leaf, label: "Natural Only", sub: "No preservatives" },
-                { icon: Clock, label: "Fresh Daily", sub: "Baked every morning" },
-              ].map(({ icon: Icon, label, sub }) => (
-                <div key={label} className="flex items-start gap-3">
-                  <div className="w-9 h-9 bg-amber-50 rounded-lg flex items-center justify-center flex-shrink-0">
-                    <Icon className="w-4 h-4 text-amber-600" />
-                  </div>
-                  <div>
-                    <p className="text-sm font-semibold text-stone-800">{label}</p>
-                    <p className="text-xs text-stone-400">{sub}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <Link
-              href="/menu"
-              className="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-white font-semibold px-6 py-3.5 rounded-xl transition-colors shadow-sm"
-            >
-              Explore Our Menu
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function FeaturedMenu() {
+export default function HomePage() {
   const { data, isLoading } = useQuery({
     queryKey: ["menu"],
     queryFn: fetchMenu,
   });
 
-  const featured = data?.items.slice(0, 3) ?? [];
+  const { addItem } = useCart();
+
+  const featuredItems = data?.items
+    ?.slice()
+    .sort((a, b) => {
+      const ratingA = a.avgRating ? parseFloat(a.avgRating) : 0;
+      const ratingB = b.avgRating ? parseFloat(b.avgRating) : 0;
+      return ratingB - ratingA;
+    })
+    .slice(0, 6) || [];
+
+  const handleAddToCart = (item: MenuItem) => {
+    addItem(item);
+    toast.success(`${item.name} added to cart`);
+  };
 
   return (
-    <section className="py-20 bg-amber-50/50">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12">
-          <span className="text-amber-600 font-medium text-sm tracking-widest uppercase">
-            What We Bake
-          </span>
-          <h2 className="font-serif font-bold text-4xl text-stone-800 mt-3 mb-4">
-            Today's Favourites
-          </h2>
-          <p className="text-stone-500 max-w-lg mx-auto">
-            A taste of what awaits you. Every item freshly made this morning.
-          </p>
+    <div className="min-h-screen">
+      {/* Hero Section */}
+      <section className="relative h-[100dvh] flex items-center justify-center overflow-hidden">
+        <div className="absolute inset-0">
+          <img
+            src={getHeroImage()}
+            alt="Artisan bakery"
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/50 to-black/30" />
         </div>
-
-        {isLoading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="bg-white rounded-2xl h-72 animate-pulse" />
-            ))}
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {featured.map((item) => (
-              <MenuCard key={item.id} item={item} />
-            ))}
-          </div>
-        )}
-
-        <div className="text-center mt-10">
-          <Link
-            href="/menu"
-            className="inline-flex items-center gap-2 border-2 border-amber-500 text-amber-600 hover:bg-amber-500 hover:text-white font-semibold px-8 py-3.5 rounded-xl transition-all duration-200"
+        
+        <div className="relative z-10 container mx-auto px-4 text-center text-white">
+          <motion.h1
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.2 }}
+            className="font-serif text-5xl md:text-7xl lg:text-8xl font-bold mb-6 leading-tight"
           >
-            View Full Menu
-            <ArrowRight className="w-4 h-4" />
-          </Link>
-        </div>
-      </div>
-    </section>
-  );
-}
+            Baked With Passion.<br />
+            Crafted to Be Remembered.
+          </motion.h1>
+          
+          <motion.p
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.4 }}
+            className="text-lg md:text-xl text-white/90 mb-10 max-w-2xl mx-auto"
+          >
+            Artisan patisserie creating exceptional breads, pastries, and cakes from heirloom recipes since 2009
+          </motion.p>
 
-function CateringCTA() {
-  return (
-    <section className="py-20 bg-gradient-to-br from-amber-800 to-stone-900 relative overflow-hidden">
-      <div
-        className="absolute inset-0 opacity-5"
-        style={{
-          backgroundImage: `radial-gradient(circle at 2px 2px, white 1px, transparent 0)`,
-          backgroundSize: "28px 28px",
-        }}
-      />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          <div>
-            <span className="text-amber-400 font-medium text-sm tracking-widest uppercase">
-              Catering & Bulk Orders
-            </span>
-            <h2 className="font-serif font-bold text-4xl lg:text-5xl text-white mt-3 mb-6 leading-tight">
-              Feeding a Crowd?<br />
-              <span className="text-amber-400">We've Got You.</span>
-            </h2>
-            <p className="text-amber-100/70 leading-relaxed mb-8">
-              From corporate breakfasts to wedding receptions, our catering service brings
-              artisan quality to every scale. Let us handle the baking while you focus on
-              your event.
-            </p>
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.6 }}
+            className="flex flex-col sm:flex-row gap-4 justify-center"
+          >
+            <Link
+              href="/menu"
+              className="px-8 py-4 bg-primary text-primary-foreground rounded-lg font-ui font-semibold text-lg hover:bg-primary/90 transition-all hover:scale-105 inline-flex items-center justify-center gap-2"
+              data-testid="button-hero-menu"
+            >
+              Explore Menu
+              <ArrowRight className="w-5 h-5" />
+            </Link>
             <Link
               href="/order"
-              className="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-white font-semibold px-8 py-4 rounded-xl transition-colors shadow-lg"
+              className="px-8 py-4 bg-white/10 backdrop-blur-sm text-white border-2 border-white/30 rounded-lg font-ui font-semibold text-lg hover:bg-white/20 transition-all inline-flex items-center justify-center gap-2"
+              data-testid="button-hero-order"
             >
-              Get a Quote
-              <ArrowRight className="w-4 h-4" />
+              Order Catering
             </Link>
+          </motion.div>
+
+          {/* Stats */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.8, delay: 0.8 }}
+            className="grid grid-cols-3 gap-8 max-w-3xl mx-auto mt-20"
+          >
+            <div className="text-center">
+              <div className="font-serif text-4xl font-bold mb-2">15+</div>
+              <div className="text-white/70 text-sm font-ui">Years</div>
+            </div>
+            <div className="text-center">
+              <div className="font-serif text-4xl font-bold mb-2">50+</div>
+              <div className="text-white/70 text-sm font-ui">Items</div>
+            </div>
+            <div className="text-center">
+              <div className="font-serif text-4xl font-bold mb-2">10k+</div>
+              <div className="text-white/70 text-sm font-ui">Customers</div>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Our Story */}
+      <section className="py-24 bg-background">
+        <div className="container mx-auto px-4 lg:px-8">
+          <div className="grid lg:grid-cols-2 gap-12 items-center">
+            <div className="relative h-[500px] rounded-2xl overflow-hidden">
+              <img
+                src={getBakerImage()}
+                alt="Baker kneading dough"
+                className="w-full h-full object-cover"
+              />
+            </div>
+            <div>
+              <h2 className="font-serif text-4xl md:text-5xl font-bold text-foreground mb-6">
+                Our Story
+              </h2>
+              <div className="space-y-4 text-muted-foreground leading-relaxed">
+                <p>
+                  Founded in 2009, Kanz Bakery began as a small family operation with a single wood-fired oven and a collection of heirloom recipes passed down through generations.
+                </p>
+                <p>
+                  Every morning, our bakers arrive before dawn to begin the slow fermentation process that gives our sourdough its signature tang. Each croissant is folded by hand, each pastry cream whisked to perfection.
+                </p>
+                <p>
+                  We believe that great baking cannot be rushed. It requires patience, precision, and an unwavering commitment to quality ingredients and traditional techniques.
+                </p>
+              </div>
+              <Link
+                href="/menu"
+                className="inline-flex items-center gap-2 mt-8 text-primary font-ui font-semibold hover:gap-3 transition-all"
+                data-testid="link-story-menu"
+              >
+                Discover Our Menu
+                <ArrowRight className="w-5 h-5" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Featured Favorites */}
+      <section className="py-24 bg-secondary/30">
+        <div className="container mx-auto px-4 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="font-serif text-4xl md:text-5xl font-bold text-foreground mb-4">
+              Featured Favorites
+            </h2>
+            <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+              Our most beloved creations, crafted fresh daily
+            </p>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          {isLoading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="bg-card rounded-xl overflow-hidden shadow-sm">
+                  <div className="skeleton h-56 w-full" />
+                  <div className="p-5 space-y-3">
+                    <div className="skeleton h-6 w-3/4" />
+                    <div className="skeleton h-4 w-full" />
+                    <div className="skeleton h-4 w-2/3" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {featuredItems.map((item, index) => {
+                const avgRating = item.avgRating ? parseFloat(item.avgRating) : 0;
+                const imageSrc = getImageForItem(item.name, item.category);
+
+                return (
+                  <motion.div
+                    key={item.id}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ duration: 0.5, delay: index * 0.1 }}
+                    className="bg-card rounded-xl overflow-hidden shadow-sm hover:shadow-xl transition-all group"
+                  >
+                    <div className="relative h-56 overflow-hidden bg-muted">
+                      <img
+                        src={imageSrc}
+                        alt={item.name}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                        onError={(e) => {
+                          const target = e.target as HTMLImageElement;
+                          target.style.display = "none";
+                        }}
+                      />
+                    </div>
+                    <div className="p-5">
+                      <h3 className="font-serif text-xl font-semibold text-foreground mb-2">
+                        {item.name}
+                      </h3>
+                      <div className="mb-3">
+                        <StarRating rating={avgRating} showCount count={item.ratingCount} />
+                      </div>
+                      <div className="flex items-center justify-between">
+                        <span className="font-serif text-2xl font-bold text-primary">
+                          ${parseFloat(item.price).toFixed(2)}
+                        </span>
+                        <button
+                          onClick={() => handleAddToCart(item)}
+                          className="px-4 py-2 bg-primary text-primary-foreground rounded-lg font-ui font-medium hover:bg-primary/90 transition-colors"
+                          data-testid={`button-add-featured-${item.id}`}
+                        >
+                          Add to Cart
+                        </button>
+                      </div>
+                    </div>
+                  </motion.div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </section>
+
+      {/* Why Kanz */}
+      <section className="py-24 bg-background">
+        <div className="container mx-auto px-4 lg:px-8">
+          <div className="text-center mb-16">
+            <h2 className="font-serif text-4xl md:text-5xl font-bold text-foreground mb-4">
+              Why Kanz Bakery
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
             {[
-              { emoji: "🎊", title: "Weddings", desc: "Custom wedding cakes and reception spreads" },
-              { emoji: "🏢", title: "Corporate", desc: "Daily bread deliveries and breakfast boxes" },
-              { emoji: "🎂", title: "Birthdays", desc: "Custom cakes for every age and taste" },
-              { emoji: "🎉", title: "Events", desc: "Pastry platters, dessert tables, and more" },
-            ].map(({ emoji, title, desc }) => (
-              <div
-                key={title}
-                className="bg-white/10 backdrop-blur-sm border border-white/10 rounded-2xl p-5 hover:bg-white/15 transition-colors"
+              {
+                icon: ChefHat,
+                title: "Master Bakers",
+                description: "Trained in traditional French and Italian techniques",
+              },
+              {
+                icon: Leaf,
+                title: "Premium Ingredients",
+                description: "Organic flour, European butter, and local produce",
+              },
+              {
+                icon: Heart,
+                title: "Made Fresh Daily",
+                description: "Everything baked on-site starting at 4 AM",
+              },
+              {
+                icon: Shield,
+                title: "Allergen Friendly",
+                description: "Gluten-free and vegan options available",
+              },
+            ].map((feature, index) => (
+              <motion.div
+                key={feature.title}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: index * 0.1 }}
+                className="text-center p-8 bg-card rounded-xl shadow-sm hover:shadow-lg transition-shadow"
               >
-                <span className="text-3xl mb-3 block">{emoji}</span>
-                <h4 className="font-serif font-semibold text-white text-sm mb-1">{title}</h4>
-                <p className="text-xs text-amber-100/60 leading-relaxed">{desc}</p>
-              </div>
+                <div className="inline-flex items-center justify-center w-16 h-16 bg-primary/10 rounded-full mb-4">
+                  <feature.icon className="w-8 h-8 text-primary" />
+                </div>
+                <h3 className="font-serif text-xl font-semibold text-foreground mb-3">
+                  {feature.title}
+                </h3>
+                <p className="text-muted-foreground text-sm">
+                  {feature.description}
+                </p>
+              </motion.div>
             ))}
           </div>
         </div>
-      </div>
-    </section>
-  );
-}
+      </section>
 
-function Testimonials() {
-  const testimonials = [
-    {
-      name: "Sarah M.",
-      text: "Kanz Bakery made our wedding cake — it was absolutely stunning and tasted even better. Our guests couldn't stop raving about it!",
-      role: "Wedding Client",
-      stars: 5,
-    },
-    {
-      name: "James L.",
-      text: "We order their sourdough every week for our restaurant. Consistent quality, amazing crust, and always on time. Couldn't recommend more.",
-      role: "Restaurant Owner",
-      stars: 5,
-    },
-    {
-      name: "Priya K.",
-      text: "The croissants here are the closest thing to Paris I've found in the city. Flaky, buttery perfection every single time.",
-      role: "Regular Customer",
-      stars: 5,
-    },
-  ];
+      {/* Categories */}
+      <section className="py-24 bg-secondary/30">
+        <div className="container mx-auto px-4 lg:px-8">
+          <div className="text-center mb-12">
+            <h2 className="font-serif text-4xl md:text-5xl font-bold text-foreground mb-4">
+              Explore by Category
+            </h2>
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6">
+            {Object.entries(CATEGORY_IMAGES).map(([category, imageId]) => (
+              <Link
+                key={category}
+                href={`/menu?category=${category}`}
+                className="group relative h-48 rounded-xl overflow-hidden shadow-sm hover:shadow-xl transition-all"
+                data-testid={`link-category-${category.toLowerCase()}`}
+              >
+                <img
+                  src={imageId}
+                  alt={category}
+                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent" />
+                <div className="absolute inset-0 flex items-end p-4">
+                  <h3 className="font-serif text-xl font-bold text-white">
+                    {category}
+                  </h3>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
 
-  return (
-    <section className="py-20 bg-white">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-12">
-          <span className="text-amber-600 font-medium text-sm tracking-widest uppercase">
-            Customer Love
-          </span>
-          <h2 className="font-serif font-bold text-4xl text-stone-800 mt-3">
-            What Our Regulars Say
+      {/* Testimonials */}
+      <section className="py-24 bg-background">
+        <div className="container mx-auto px-4 lg:px-8">
+          <div className="text-center mb-16">
+            <h2 className="font-serif text-4xl md:text-5xl font-bold text-foreground mb-4">
+              What Our Customers Say
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {[
+              {
+                name: "Sarah Mitchell",
+                text: "The croissants here are absolutely divine. Flaky, buttery perfection that rivals anything I've had in Paris.",
+                rating: 5,
+              },
+              {
+                name: "David Chen",
+                text: "Their sourdough is the best I've ever tasted. The crust has that perfect crackle and the interior is beautifully chewy.",
+                rating: 5,
+              },
+              {
+                name: "Emma Rodriguez",
+                text: "Kanz catered our wedding and every single guest raved about the desserts. Absolutely stunning presentation and taste.",
+                rating: 5,
+              },
+            ].map((testimonial, index) => (
+              <motion.div
+                key={testimonial.name}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.5, delay: index * 0.1 }}
+                className="bg-card p-8 rounded-xl shadow-sm"
+              >
+                <StarRating rating={testimonial.rating} size="md" />
+                <p className="text-muted-foreground my-4 leading-relaxed">
+                  "{testimonial.text}"
+                </p>
+                <p className="font-ui font-semibold text-foreground">
+                  {testimonial.name}
+                </p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Catering CTA */}
+      <section className="relative py-32 overflow-hidden">
+        <div className="absolute inset-0">
+          <img
+            src={getCateringImage()}
+            alt="Catering spread"
+            className="w-full h-full object-cover"
+          />
+          <div className="absolute inset-0 bg-black/70" />
+        </div>
+        <div className="relative z-10 container mx-auto px-4 text-center text-white">
+          <h2 className="font-serif text-4xl md:text-6xl font-bold mb-6">
+            Planning an Event?
           </h2>
+          <p className="text-lg md:text-xl text-white/90 mb-10 max-w-2xl mx-auto">
+            From intimate gatherings to grand celebrations, we bring artisan quality to every occasion
+          </p>
+          <Link
+            href="/order"
+            className="inline-flex items-center gap-2 px-8 py-4 bg-primary text-primary-foreground rounded-lg font-ui font-semibold text-lg hover:bg-primary/90 transition-all hover:scale-105"
+            data-testid="button-catering-cta"
+          >
+            Request Catering Quote
+            <ArrowRight className="w-5 h-5" />
+          </Link>
         </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {testimonials.map(({ name, text, role, stars }) => (
-            <div
-              key={name}
-              className="bg-amber-50 rounded-2xl p-6 border border-amber-100"
-            >
-              <div className="flex gap-0.5 mb-4">
-                {Array.from({ length: stars }).map((_, i) => (
-                  <span key={i} className="text-amber-400 text-sm">★</span>
-                ))}
-              </div>
-              <p className="text-stone-600 text-sm leading-relaxed mb-5 italic">"{text}"</p>
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 bg-amber-200 rounded-full flex items-center justify-center font-serif font-bold text-amber-800 text-sm">
-                  {name[0]}
-                </div>
-                <div>
-                  <p className="text-sm font-semibold text-stone-800">{name}</p>
-                  <p className="text-xs text-stone-400">{role}</p>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export default function HomePage() {
-  return (
-    <>
-      <Hero />
-      <AboutSection />
-      <FeaturedMenu />
-      <Testimonials />
-      <CateringCTA />
-    </>
+      </section>
+    </div>
   );
 }

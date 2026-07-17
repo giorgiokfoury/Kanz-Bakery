@@ -1,50 +1,68 @@
-import { useState } from "react";
 import { Star } from "lucide-react";
-import { cn } from "@/lib/utils";
 
 interface StarRatingProps {
-  value: number;
-  onChange?: (val: number) => void;
-  readonly?: boolean;
+  rating: number;
+  maxRating?: number;
   size?: "sm" | "md" | "lg";
+  showCount?: boolean;
+  count?: number;
+  interactive?: boolean;
+  onRatingChange?: (rating: number) => void;
 }
 
 export default function StarRating({
-  value,
-  onChange,
-  readonly = false,
-  size = "md",
+  rating,
+  maxRating = 5,
+  size = "sm",
+  showCount = false,
+  count,
+  interactive = false,
+  onRatingChange,
 }: StarRatingProps) {
-  const [hovered, setHovered] = useState(0);
-
-  const sizes = {
-    sm: "w-3.5 h-3.5",
+  const sizeClasses = {
+    sm: "w-4 h-4",
     md: "w-5 h-5",
-    lg: "w-6 h-6",
+    lg: "w-8 h-8",
   };
 
-  const active = hovered || value;
+  const handleClick = (value: number) => {
+    if (interactive && onRatingChange) {
+      onRatingChange(value);
+    }
+  };
 
   return (
-    <div
-      className={cn("flex gap-0.5", !readonly && "cursor-pointer")}
-      onMouseLeave={() => !readonly && setHovered(0)}
-    >
-      {[1, 2, 3, 4, 5].map((star) => (
-        <Star
-          key={star}
-          className={cn(
-            sizes[size],
-            "transition-all duration-100",
-            star <= active
-              ? "text-amber-400 fill-amber-400"
-              : "text-stone-300 fill-stone-100",
-            !readonly && "hover:scale-110",
-          )}
-          onMouseEnter={() => !readonly && setHovered(star)}
-          onClick={() => !readonly && onChange?.(star)}
-        />
-      ))}
+    <div className="flex items-center gap-2">
+      <div className="flex items-center gap-0.5">
+        {Array.from({ length: maxRating }, (_, i) => {
+          const starValue = i + 1;
+          const isFilled = starValue <= Math.round(rating);
+
+          return (
+            <button
+              key={i}
+              onClick={() => handleClick(starValue)}
+              disabled={!interactive}
+              className={`${interactive ? "cursor-pointer hover:scale-110" : "cursor-default"} transition-transform`}
+              data-testid={`star-${starValue}`}
+              aria-label={`${starValue} star${starValue !== 1 ? "s" : ""}`}
+            >
+              <Star
+                className={`${sizeClasses[size]} ${
+                  isFilled
+                    ? "fill-primary text-primary"
+                    : "fill-none text-muted-foreground/30"
+                }`}
+              />
+            </button>
+          );
+        })}
+      </div>
+      {showCount && count !== undefined && (
+        <span className="text-sm text-muted-foreground" data-testid="text-rating-count">
+          ({count})
+        </span>
+      )}
     </div>
   );
 }
