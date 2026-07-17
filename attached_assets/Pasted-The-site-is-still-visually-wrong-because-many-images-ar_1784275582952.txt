@@ -1,0 +1,148 @@
+The site is still visually wrong because many images are unrelated to the actual bakery items.
+
+I do NOT want random aesthetic images.
+I want each image to match the correct bakery product or category.
+
+Please fix the image system carefully WITHOUT rebuilding the app from scratch.
+
+IMPORTANT RULES:
+- Do not break the backend
+- Do not break PostgreSQL / database
+- Do not remove menu items
+- Do not break cart, filters, ratings, or ordering
+- Keep the overall layout and styling
+- Only fix image correctness, consistency, and visual polish
+
+MAIN ISSUE:
+Many current images are unrelated to the item/category they represent.
+This makes the bakery website look unprofessional.
+
+Please fix all of the following:
+
+1. PRODUCT IMAGES MUST MATCH THE ITEM
+Every menu item must use an image that clearly matches the product name.
+
+Examples:
+- Almond Tart → almond tart / fruit tart / bakery tart image
+- Butter Croissant → real butter croissant
+- Chocolate Croissant → real chocolate croissant / pain au chocolat
+- Cinnamon Danish → real cinnamon danish pastry
+- Pistachio Baklava → real pistachio baklava
+- Chocolate Fudge Cake → real chocolate cake
+- Whole Wheat Loaf → real whole wheat bread loaf
+- Seeded Multigrain → real seeded bread
+- Orange Juice → real orange juice
+- Coffee / Latte / Espresso → real coffee drinks
+- Tea → real tea
+
+Do NOT use:
+- people
+- buildings
+- cityscapes
+- random lifestyle images
+- unrelated closeups
+- abstract photos
+
+2. CATEGORY IMAGES MUST MATCH THE CATEGORY
+The category cards are currently wrong.
+
+Fix category images so each one clearly represents the category:
+
+- Breads → bread / sourdough / baguette
+- Pastries → croissants / danish / pastries
+- Cakes → cake / cupcake / layered cake
+- Cookies → cookies
+- Beverages → coffee / tea / juice
+
+Current wrong examples:
+- Breads should not show brownies/chocolate
+- Pastries should not show a woman’s face
+- Any category must not use unrelated people or random editorial photos
+
+3. HOME PAGE IMAGES MUST MAKE SENSE
+Fix all home page imagery too:
+
+- Hero section → premium bakery hero image
+- Our Story section → real bakery scene, baker working, bread oven, pastry kitchen, or bakery interior
+- Featured sections → proper bakery-related imagery only
+
+The “Our Story” section should not show unrelated food or wrong content.
+
+4. STOP USING RANDOM IMAGE ASSIGNMENTS
+Right now it looks like images are being assigned randomly or from a bad pool.
+
+I want a controlled mapping system.
+
+Please create a proper explicit mapping between each product/category and its correct image source.
+
+For example:
+- a productImages map keyed by product slug/name/category
+- a categoryImages map keyed by category name
+
+Each product/category should deliberately use the correct image.
+
+5. USE RELIABLE IMAGE SOURCES
+Do not use unstable or random image IDs.
+
+Use one reliable method:
+- curated working image URLs
+OR
+- local assets stored in the project
+OR
+- a verified CDN source
+
+Before finalizing, verify each image actually loads.
+
+No broken images.
+No random irrelevant images.
+No fallback letters unless absolutely necessary.
+
+6. CONSISTENT VISUAL STYLE
+All product/category images should feel like one professional bakery brand:
+- warm
+- elegant
+- food-focused
+- premium bakery photography
+- similar quality
+- same card image height
+- object-fit: cover
+- no stretching
+- no pixelated images
+
+7. ADD A SAFE FALLBACK
+If any product image fails to load:
+- show a bakery-themed fallback image or elegant neutral placeholder
+- do NOT show a broken image icon
+- do NOT show unrelated content
+- do NOT show letters or blank boxes
+
+8. VERIFY THESE SPECIFIC PROBLEM AREAS
+Please specifically check and correct:
+- Home hero image
+- Our Story image
+- Explore by Category images
+- Menu item images
+- Featured items
+- Any repeated wrong images
+- Any item using a person/building/random scenery image
+
+9. FINAL QA
+After fixing, manually verify:
+- Every category image matches its category
+- Every menu item image matches the actual bakery item
+- No people/buildings/random scenery remain unless truly relevant
+- No broken image icons
+- No wrong or weird photos
+- Layout still looks clean
+- Cart still works
+- Filters still work
+- Ratings still work
+- Order page still works
+
+10. REPORT BACK CLEARLY
+When done, tell me:
+1. Which files you changed
+2. How you mapped product images correctly
+3. How you mapped category images correctly
+4. Whether any local assets or curated URLs were added
+5. Whether every wrong image was manually checked and corrected
